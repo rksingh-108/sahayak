@@ -77,7 +77,7 @@ Every external service is set by environment variables, never hard-coded:
 | `DATABASE_URL` | not set → SQLite | Neon free Postgres | Neon paid / RDS |
 | `SECRET_KEY` | dev default | random, from host | same |
 | `DEBUG` | `True` | `False` | same |
-| `ALLOWED_HOSTS` | localhost | onrender.com | custom domain |
+| `ALLOWED_HOSTS` | localhost | `.onrender.com` (live host: `sahayak-3s3p.onrender.com`) | custom domain |
 | `EMAIL_URL` / SMTP vars | console | Brevo free SMTP | paid email service |
 | `TIME_ZONE` | `Asia/Kolkata` | `Asia/Kolkata` | same |
 

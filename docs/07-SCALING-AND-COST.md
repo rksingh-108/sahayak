@@ -1,8 +1,12 @@
 # 07 — Scaling and Cost (only when needed)
 
-Right now: **₹0 per month**. Use the free stack until a real limit hurts users.
-Then pay for one piece at a time. Prices are rough and change — check provider
-pages.
+Right now: **₹0 per month**. Live stack: Render free web service + Neon free
+PostgreSQL (Singapore) + Brevo free SMTP (when enabled). Use the free stack
+until a real limit hurts users. Then pay for one piece at a time. Prices are
+rough and change — check provider pages.
+
+Also first (free): connect the repo in Render's GitHub settings to get
+auto-deploy on push, and tighten `ALLOWED_HOSTS` to the fixed hostname.
 
 ## Triggers: when to pay
 

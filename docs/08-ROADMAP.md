@@ -4,7 +4,7 @@
 - Purpose, requirements, database design, architecture, tech choices, free
   deployment, scaling and cost, roadmap.
 
-## Phase 1 — MVP (building now)
+## Phase 1 — MVP (done)
 - Django project, split settings, PostgreSQL-ready config.
 - Custom user with roles: employee, agent, manager.
 - Signup, login, logout.
@@ -18,10 +18,13 @@
 - Django admin, health check, seed command, tests.
 - Free deploy files: `render.yaml`, `build.sh`, `Dockerfile`, `.env.example`.
 
-## Phase 2 — Deploy and first users
-- Deploy: Render free web service + Neon free PostgreSQL.
-- Create manager and agent accounts. Use it in a college lab or IT desk.
-- Collect feedback, fix bugs, keep backups (`pg_dump` schedule free or manual).
+## Phase 2 — Deploy and first users (live, inviting users now)
+- Live at https://sahayak-3s3p.onrender.com (Render free, Oregon) with Neon
+  free PostgreSQL (Singapore). Public-repo Blueprint deploy: manual deploy only.
+- Manager account created. Sample ticket open for a quick workflow demo.
+- Next: invite the first 10 users, add agents, collect feedback.
+- Enable Brevo free SMTP for email alerts. Keep backups (Neon history; manual
+  `pg_dump` when needed).
 
 ## Phase 3 — Useful extras (still free)
 - Password reset and email verification.
@@ -36,6 +39,9 @@
 - Custom domain, branding, billing per plan.
 
 ## Known limits to keep honest
-- Free host sleeps when idle.
+- Free host sleeps after 15 min idle; first visit is slow.
+- Render free plan has no Shell; admin commands run locally against Neon.
+- Public-repo Blueprint does not auto-deploy on push; use Manual Deploy.
+- Email alerts stay off until Brevo SMTP variables are set.
 - No attachments in MVP.
 - Tests run on SQLite; PostgreSQL is used in production.

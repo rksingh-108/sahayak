@@ -4,6 +4,9 @@ Employees open support tickets. IT support agents claim and resolve them.
 Managers see reports. Built with Django + PostgreSQL. Runs at zero cost on free
 hosting.
 
+**Live:** https://sahayak-3s3p.onrender.com
+(Free host: first visit after 15 idle minutes can take 30–50 seconds.)
+
 Read the full docs in [`docs/`](docs/README.md).
 
 ## Features (MVP)
@@ -18,6 +21,7 @@ Read the full docs in [`docs/`](docs/README.md).
 - Role dashboards and manager reports (SQL aggregates: workload, avg resolution,
   tickets per day, overdue list, by status/category/priority)
 - Email alerts on assign, wait, resolve, close, reopen and new replies
+  (off until Brevo SMTP variables are set)
 - Django admin, `/healthz/` check, demo seed command, tests
 
 ## Local run
@@ -43,9 +47,16 @@ python manage.py test
 
 ## Deploy (free)
 
-See [`docs/06-FREE-DEPLOYMENT.md`](docs/06-FREE-DEPLOYMENT.md). Summary:
-Render free web service (from `render.yaml` + `build.sh`) + Neon free PostgreSQL
-(`DATABASE_URL`) + optional Brevo free SMTP for email.
+See [`docs/06-FREE-DEPLOYMENT.md`](docs/06-FREE-DEPLOYMENT.md).
+
+Current setup:
+- **Render** free web service `sahayak` (Oregon), deployed from the public
+  GitHub repo through a Blueprint (`render.yaml` + `build.sh`).
+- **Neon** free PostgreSQL, project `sahayak`, region Singapore.
+- **Brevo** free SMTP for email alerts (setup steps in the deploy doc; off now).
+
+Because the Blueprint uses the public repo URL, **pushes do not auto-deploy**.
+After each push: Render → `sahayak` → **Manual Deploy → Deploy latest commit**.
 
 ## Project layout
 
