@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Log in · Sahayak{% endblock %}
+{% block content %}{% endblock %}
+{% block auth_content %}
+<div class="auth-grid">
+  <section class="auth-hero">
+    <div class="auth-brand"><span class="brand-mark"><i class="bi bi-life-preserver"></i></span> Sahayak</div>
+    <h1>IT support without the chaos.</h1>
+    <p>One shared queue for every laptop, access and network request. No lost WhatsApp messages.</p>
+    <ul class="auth-points">
+      <li><i class="bi bi-check-circle-fill"></i> Raise a ticket in seconds</li>
+      <li><i class="bi bi-check-circle-fill"></i> Live status and SLA deadlines</li>
+      <li><i class="bi bi-check-circle-fill"></i> Workload and trend reports for the IT team</li>
+    </ul>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="lead-text">Log in with your work email and password.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary w-100" type="submit">Log in</button>
+      </form>
+      <p class="mt-4 mb-0 small text-center text-muted">New here? <a href="{% url 'signup' %}" class="fw-semibold">Create an employee account</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

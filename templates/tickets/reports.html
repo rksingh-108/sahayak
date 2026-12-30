@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load ticket_tags %}
+{% block title %}Reports · Sahayak{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Reports</h1>
+    <p class="page-sub">Ticket volume, workload and SLA health across the helpdesk.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card stat-indigo">
+      <div class="stat-icon"><i class="bi bi-collection"></i></div>
+      <div><div class="stat-label">Total tickets</div><div class="stat-value">{{ total_tickets }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+      <div><div class="stat-label">Resolved (all time)</div><div class="stat-value">{{ resolved_total }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-speedometer2"></i></div>
+      <div><div class="stat-label">Avg resolution time</div><div class="stat-value">{% if avg_hours is not None %}{{ avg_hours }}h{% else %}—{% endif %}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card stat-red">
+      <div class="stat-icon"><i class="bi bi-alarm"></i></div>
+      <div><div class="stat-label">Overdue right now</div><div class="stat-value">{{ overdue_count }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">By status</div>
+      <div class="card-body">
+        {% for row in status_rows %}
+          <div class="report-row">
+            <div class="row-head"><span>{{ row.label }}</span><span class="text-muted">{{ row.count }} &middot; {{ row.pct }}%</span></div>
+            <div class="progress"><div class="progress-bar bar-{{ row.value }}" style="width: {{ row.pct }}%"></div></div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">By category</div>
+      <div class="card-body">
+        {% for row in category_rows %}
+          <div class="report-row">
+            <div class="row-head"><span>{{ row.label }}</span><span class="text-muted">{{ row.count }} &middot; {{ row.pct }}%</span></div>
+            <div class="progress"><div class="progress-bar" style="width: {{ row.pct }}%"></div></div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">By priority</div>
+      <div class="card-body">
+        {% for row in priority_rows %}
+          <div class="report-row">
+            <div class="row-head"><span>{{ row.label }}</span><span class="text-muted">{{ row.count }} &middot; {{ row.pct }}%</span></div>
+            <div class="progress"><div class="progress-bar bar-{{ row.value }}" style="width: {{ row.pct }}%"></div></div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="bi bi-people me-1 text-primary"></i>Agent workload</div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>Agent</th><th class="text-end">Active</th><th class="text-end">Resolved</th></tr></thead>
+          <tbody>
+            {% for agent in agent_rows %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar" style="width: 30px; height: 30px; border-radius: 8px;">{{ agent.full_name|slice:":1" }}</div>
+                    <span class="fw-semibold">{{ agent.full_name }}</span>
+                  </div>
+                </td>
+                <td class="text-end">{{ agent.active_count }}</td>
+                <td class="text-end">{{ agent.resolved_count }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3"><div class="empty-state">No support agents yet.</div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Tickets created (last 14 days)</div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>Day</th><th class="text-end">Tickets</th></tr></thead>
+          <tbody>
+            {% for row in daily_rows %}
+              <tr><td>{{ row.day|date:"d M Y" }}</td><td class="text-end fw-semibold">{{ row.count }}</td></tr>
+            {% empty %}
+              <tr><td colspan="2"><div class="empty-state">No tickets in the last 14 days.</div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header fw-semibold"><i class="bi bi-exclamation-triangle me-1 text-danger"></i>Overdue tickets</div>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Ref</th><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Due</th></tr></thead>
+      <tbody>
+        {% for t in overdue_tickets %}
+          <tr>
+            <td><a href="{% url 'ticket_detail' t.pk %}" class="fw-semibold">{{ t.reference }}</a></td>
+            <td>{{ t.title }}</td>
+            <td><span class="badge {{ t.priority|priority_class }}">{{ t.get_priority_display }}</span></td>
+            <td><span class="badge {{ t.status|status_class }}">{{ t.get_status_display }}</span></td>
+            <td class="small">{{ t.assignee.full_name|default:"Unassigned" }}</td>
+            <td class="small text-danger fw-semibold text-nowrap">{{ t.resolution_due_at|date:"d M, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="bi bi-emoji-smile"></i>
+                No overdue tickets. Good job!
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load ticket_tags %}
+{% block title %}{{ heading }} · Sahayak{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ heading }}</h1>
+    <p class="page-sub">Hello {{ user.full_name }} &middot; {{ user.role_label }}</p>
+  </div>
+  <a href="{% url 'ticket_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New ticket</a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for card in cards %}
+    <div class="col-6 col-md-4 col-xl">
+      <div class="card stat-card stat-{{ card.tone }}">
+        <div class="stat-icon"><i class="bi {{ card.icon }}"></i></div>
+        <div>
+          <div class="stat-label">{{ card.label }}</div>
+          <div class="stat-value">{{ card.value }}</div>
+          <div class="stat-hint">{{ card.hint }}</div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% if queue %}
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold"><i class="bi bi-inbox me-1 text-primary"></i>Open queue &mdash; claim a ticket</span>
+      <a href="{% url 'ticket_list' %}?scope=unassigned" class="small fw-semibold">View queue</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr><th>Ref</th><th>Title</th><th>Category</th><th>Priority</th><th>From</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for t in queue %}
+            <tr>
+              <td><a href="{% url 'ticket_detail' t.pk %}" class="fw-semibold">{{ t.reference }}</a></td>
+              <td>{{ t.title }}</td>
+              <td class="text-muted small">{{ t.get_category_display }}</td>
+              <td><span class="badge {{ t.priority|priority_class }}">{{ t.get_priority_display }}</span></td>
+              <td class="small">{{ t.created_by.full_name }}</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'ticket_detail' t.pk %}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">{{ list_title }}</span>
+    <a href="{% url 'ticket_list' %}" class="small fw-semibold">View all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Ref</th><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+          <tr>
+            <td><a href="{% url 'ticket_detail' t.pk %}" class="fw-semibold">{{ t.reference }}</a></td>
+            <td>{{ t.title }}{% if t.is_overdue %} <span class="badge text-bg-danger">Overdue</span>{% endif %}</td>
+            <td><span class="badge {{ t.priority|priority_class }}">{{ t.get_priority_display }}</span></td>
+            <td><span class="badge {{ t.status|status_class }}">{{ t.get_status_display }}</span></td>
+            <td class="small">{{ t.assignee.full_name|default:"Unassigned" }}</td>
+            <td class="text-muted small">{{ t.created_at|timesince }} ago</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                {{ empty_text }}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

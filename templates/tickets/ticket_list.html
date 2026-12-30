@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load ticket_tags %}
+{% block title %}Tickets · Sahayak{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Tickets</h1>
+    <p class="page-sub">{{ total }} ticket{{ total|pluralize }} found</p>
+  </div>
+  <a href="{% url 'ticket_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New ticket</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get">
+      <div class="row g-2 align-items-end">
+        {% for field in filter_form %}
+          <div class="col-12 col-md-3 col-lg-2">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+        <div class="col-12 col-lg-2 d-flex gap-2">
+          <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-funnel me-1"></i>Apply</button>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'ticket_list' %}">Clear</a>
+        </div>
+      </div>
+      <div class="chip-row mt-3">
+        <button class="chip {% if scope == '' %}active{% endif %}" name="scope" value="">All tickets</button>
+        <button class="chip {% if scope == 'mine' %}active{% endif %}" name="scope" value="mine">{% if user.is_support %}Assigned to me{% else %}My tickets{% endif %}</button>
+        {% if user.is_support %}
+          <button class="chip {% if scope == 'unassigned' %}active{% endif %}" name="scope" value="unassigned">Unassigned queue</button>
+        {% endif %}
+        <button class="chip {% if scope == 'overdue' %}active{% endif %}" name="scope" value="overdue">Overdue</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Ref</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Created by</th><th>Assignee</th><th>Due</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+          <tr>
+            <td><a href="{% url 'ticket_detail' t.pk %}" class="fw-semibold">{{ t.reference }}</a></td>
+            <td>{{ t.title }}{% if t.is_overdue %} <span class="badge text-bg-danger">Overdue</span>{% endif %}</td>
+            <td class="small text-muted">{{ t.get_category_display }}</td>
+            <td><span class="badge {{ t.priority|priority_class }}">{{ t.get_priority_display }}</span></td>
+            <td><span class="badge {{ t.status|status_class }}">{{ t.get_status_display }}</span></td>
+            <td class="small">{{ t.created_by.full_name }}</td>
+            <td class="small">{{ t.assignee.full_name|default:"—" }}</td>
+            <td class="small text-muted text-nowrap">{{ t.resolution_due_at|date:"d M, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <i class="bi bi-search"></i>
+                No tickets match these filters.
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div class="btn-group btn-group-sm">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-outline-secondary" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a class="btn btn-outline-secondary" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
