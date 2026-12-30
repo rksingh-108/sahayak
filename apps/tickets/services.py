@@ -34,7 +34,9 @@ def _log(ticket, actor, kind, from_value="", to_value="", message=""):
 
 
 def _locked(ticket_id):
-    return Ticket.objects.select_for_update().select_related("created_by", "assignee").get(pk=ticket_id)
+    # Lock only the ticket row. Do not join nullable FKs here: PostgreSQL cannot
+    # apply FOR UPDATE to the nullable side of an outer join.
+    return Ticket.objects.select_for_update().get(pk=ticket_id)
 
 
 def _send(subject, body, recipients):
